@@ -13,7 +13,7 @@
 ## Key publications
 
 - Learning Word-Level Explanations of Text Reuse in Latin Literature with Little Annotation (preprint): https://github.com/julianschelb/retexo
-- Loci Similes: A Benchmark for Extracting Intertextualities in Latin Literature (Findings of EMNLP): https://arxiv.org/abs/2601.07533
+- Loci Similes: A Benchmark for Extracting Intertextualities in Latin Literature (Findings of EMNLP): https://arxiv.org/abs/2601.07533 (dataset explorer: https://www.loci-similes.net/)
 - R.U.Psycho? Robust Unified Psychometric Testing of Language Models (LREC): https://aclanthology.org/2026.lrec-1.661/
 - Assessing In-context Learning and Fine-tuning for Topic Classification of German Web Data (ACL SRW): https://aclanthology.org/2024.acl-srw.22
 - ECCE: Entity-centric Corpus Exploration Using Contextual Implicit Networks (WWW Companion): https://doi.org/10.1145/3487553.3524237
@@ -22,6 +22,7 @@
 
 ## Software
 
+- Loci Similes dataset explorer (the benchmark's references, translations and versions in the browser): https://www.loci-similes.net/
 - locisimiles (Python package for Latin intertextuality detection): https://github.com/julianschelb/locisimiles and https://pypi.org/project/locisimiles/
 - rupsycho (psychometric testing of language models): https://github.com/julianschelb/rupsycho
 - ECCE live demo: https://dimtools.uni-konstanz.de/ecce/
