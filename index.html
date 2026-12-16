@@ -25,7 +25,7 @@
 <link rel="shortcut icon" href="images/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -276,7 +276,7 @@
     padding: 3px 10px; border-radius: 999px; margin: 0 0 9px;
   }
   .cards .item:nth-child(even) .kick { color: var(--pop); background: var(--pop-soft); }
-  .cards .it-title { font-size: 1.06rem; font-weight: 800; margin: 0 0 6px; line-height: 1.3; letter-spacing: -.01em; }
+  .cards .it-title { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; font-size: 1.2rem; font-weight: 600; margin: 0 0 8px; line-height: 1.22; letter-spacing: -.005em; }
   .cards .it-desc { margin: 0 0 12px; font-size: .87rem; line-height: 1.55; color: var(--ink-2); }
   .cards .it-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; font-size: .83rem; align-items: baseline; }
   .cards .it-links a:hover { color: var(--pop); }
@@ -376,23 +376,24 @@
     <article class="item reveal">
       <h3 class="it-title">Loci Similes: intertextuality in Latin literature</h3>
       <p class="kick">Python package</p>
-      <p class="it-desc">A benchmark and a Python package for detecting intertextual links in Latin literature. The pipeline generates candidates from a source corpus and reranks them with pretrained language models, covering the full range from verbatim quotation to allusion disguised by morphological variation.</p>
+      <p class="it-desc">A benchmark and a Python package for detecting intertextual links in Latin literature. The benchmark holds 1,490 references between later Latin authors and the works they draw on. The pipeline generates candidates from a source corpus and reranks them with pretrained language models, from verbatim quotation to allusion disguised by morphological variation.</p>
       <a class="demo-cta" href="https://www.loci-similes.net/" target="_blank" rel="noopener">Explore the dataset <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/locisimiles" target="_blank" rel="noopener">GitHub</a><a href="https://pypi.org/project/locisimiles/" target="_blank" rel="noopener">PyPI</a><a href="#pub-locisimiles">Paper</a></div>
     </article>
 
     <article class="item reveal">
-      <h3 class="it-title">ECCE</h3>
+      <h3 class="it-title">ECCE: entity-centric corpus exploration</h3>
       <p class="kick">Web application</p>
-      <p class="it-desc">Entity-centric corpus exploration. Detects named entities across a document collection and turns their co-occurrence into a navigable implicit network.</p>
+      <p class="it-desc">Turns a text corpus into an implicit network of the people and places it mentions, linked by how close together they appear. Read the corpus page by page with every mention highlighted, and use the graph as a search tool: click an entity to see the pages that mention it. The demo holds 28 public-domain corpora, among them the complete works of Vergil in Latin.</p>
       <a class="demo-cta" href="https://www.corpus-exploration.net/" target="_blank" rel="noopener">Open demo <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/ecce" target="_blank" rel="noopener">GitHub</a><a href="https://pypi.org/project/implicit-word-network/" target="_blank" rel="noopener">PyPI</a><a href="#pub-ecce">Paper</a></div>
     </article>
 
     <article class="item reveal">
-      <h3 class="it-title">R.U.Psycho</h3>
+      <h3 class="it-title">R.U.Psycho: psychometric testing of language models</h3>
       <p class="kick">Evaluation Framework</p>
-      <p class="it-desc">Robust, unified psychometric testing of language models. Runs questionnaires designed for humans against generative models in a reproducible way, so trait claims can be checked rather than taken on faith.</p>
+      <p class="it-desc">Runs questionnaires written for humans, such as personality inventories, against generative language models. A whole study is one configuration file: the questionnaire, the personas, the models, the prompt and the random seeds. The framework runs every combination and scores the free-text answers, so a trait claim can be re-measured rather than taken on faith.</p>
+      <a class="demo-cta" href="https://julianschelb.github.io/rupsycho/" target="_blank" rel="noopener">Read the docs <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/rupsycho" target="_blank" rel="noopener">GitHub</a><a href="#pub-rupsycho">Paper</a></div>
     </article>
 
