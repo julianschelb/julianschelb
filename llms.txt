@@ -25,4 +25,5 @@
 - Loci Similes dataset explorer (the benchmark's references, translations and versions in the browser): https://www.loci-similes.net/
 - locisimiles (Python package for Latin intertextuality detection): https://github.com/julianschelb/locisimiles and https://pypi.org/project/locisimiles/
 - rupsycho (psychometric testing of language models): https://github.com/julianschelb/rupsycho
+- Citation Graph for Zotero (plugin: citation graph, timeline and a desk of papers for a Zotero collection): https://github.com/julianschelb/zotero-citation-graph
 - ECCE live demo: https://dimtools.uni-konstanz.de/ecce/
