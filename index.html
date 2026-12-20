@@ -275,9 +275,13 @@
   .lede .pop:last-of-type .popcard::before { left: auto; right: 36px; }
   .lede .pop:last-of-type:hover .popcard, .lede .pop:last-of-type:focus .popcard, .lede .pop:last-of-type:focus-within .popcard { transform: translateY(0); }
   @media (max-width: 620px) {
-    .popcard { left: 0; transform: none; }
-    .popcard::before { left: 40px; }
-    .pop:hover .popcard, .pop:focus .popcard { transform: none; }
+    /* on a phone a hover card opens under the introduction, as wide as the text: under its own word it ran off the screen */
+    .lede { position: relative; }
+    .pop { position: static; }
+    .popcard, .lede .pop:last-of-type .popcard { left: 0; right: 0; top: calc(100% + 12px); width: auto; max-width: none; transform: none; text-align: left; }
+    .popcard::before { display: none; }
+    .pop:hover .popcard, .pop:focus .popcard, .pop:focus-within .popcard,
+    .lede .pop:last-of-type:hover .popcard, .lede .pop:last-of-type:focus .popcard, .lede .pop:last-of-type:focus-within .popcard { transform: none; }
   }
 
   /* ---- projects as a horizontal carousel ---- */
@@ -440,8 +444,11 @@
     html, .cards { scroll-behavior: auto; }
   }
   @media (max-width: 620px) {
-    header.masthead { flex-direction: column; align-items: flex-start; gap: 18px; padding-top: 30px; }
+    /* on a phone everything above the projects is centred: portrait, greeting, name, links and the introduction */
+    header.masthead { flex-direction: column; align-items: center; text-align: center; gap: 18px; padding-top: 30px; }
     h1 { font-size: 2rem; }
+    .iconrow { justify-content: center; }
+    .lede { text-align: center; }
   }
 </style>
 </head>
