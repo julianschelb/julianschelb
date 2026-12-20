@@ -187,7 +187,6 @@
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: var(--sans);
     font-size: 16px; line-height: 1.6; font-weight: 400;
-    transition: background-color .3s ease, color .3s ease;
     -webkit-font-smoothing: antialiased;
   }
   .page { max-width: 900px; margin: 0 auto; padding: 0 24px 90px; }
@@ -350,6 +349,7 @@
     background: linear-gradient(180deg, var(--cta-top) 0%, var(--cta-mid) 55%, var(--cta-bottom) 100%);
     box-shadow: var(--shadow-cta);
     font: 600 14px/1.3 var(--sans); letter-spacing: -.005em;
+    transition: filter .2s ease;
   }
   .demo-cta + .it-links { margin-top: 0; }
   a.demo-cta::after { content: none; }
@@ -357,7 +357,7 @@
     width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6;
     stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.2,.9,.3,1.25);
   }
-  .demo-cta:hover, .demo-cta:focus-visible { background: var(--cta-bottom); }
+  .demo-cta:hover, .demo-cta:focus-visible { filter: brightness(.9); }
   .demo-cta:hover svg, .demo-cta:focus-visible svg { transform: translate(2px,-2px); }
 
   /* ---- publications, archivist style ---- */
@@ -429,9 +429,15 @@
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
 
+  /* an entry rises into place when it first scrolls into view: a keyframe animation, so that it cannot collide
+     with the transitions the entries have for hover */
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.9,.3,1.1); }
-    .reveal.in { opacity: 1; transform: none; }
+    .reveal { opacity: 0; }
+    .reveal.in { opacity: 1; animation: rise .5s cubic-bezier(.2,.8,.2,1) backwards; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html, .cards { scroll-behavior: auto; }
   }
   @media (max-width: 620px) {
     header.masthead { flex-direction: column; align-items: flex-start; gap: 18px; padding-top: 30px; }
@@ -615,9 +621,12 @@
   try { stored = localStorage.getItem("theme"); } catch (e) {}
   var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   if (stored === "dark" || (!stored && prefersDark)) root.setAttribute("data-theme", "dark");
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   document.getElementById("themeToggle").addEventListener("click", function () {
     var dark = root.getAttribute("data-theme") === "dark";
-    if (dark) { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", "dark"); }
+    var swap = function () { if (dark) { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", "dark"); } };
+    // the whole page fades from one theme to the other; where the browser cannot do that, it switches at once
+    if (document.startViewTransition && !calm.matches) { document.startViewTransition(swap); } else { swap(); }
     try { localStorage.setItem("theme", dark ? "light" : "dark"); } catch (e) {}
   });
   var car = document.getElementById("projectCarousel");
@@ -626,23 +635,68 @@
     document.getElementById("carPrev").addEventListener("click", function () { car.scrollBy({ left: -step(), behavior: "smooth" }); });
     document.getElementById("carNext").addEventListener("click", function () { car.scrollBy({ left: step(), behavior: "smooth" }); });
     var projects = document.getElementById("projects"), all = document.getElementById("carAll");
-    var cards = car.querySelectorAll(".item");
-    cards.forEach(function (card, i) { card.style.viewTransitionName = "project-" + (i + 1); });
+    var items = [].slice.call(car.querySelectorAll(".item"));
+    var followers = [document.getElementById("publications"), document.querySelector("footer.site")];
+    var box = function (el) { return el.getBoundingClientRect(); };
+    var GLIDE = { duration: 520, easing: "cubic-bezier(.2,0,0,1)" }, RISE = "cubic-bezier(.2,.8,.2,1)", busy = false;
+    var show = function (on) {
+      projects.classList.toggle("all", on);
+      all.setAttribute("aria-pressed", on ? "true" : "false");
+      all.querySelector("span").textContent = on ? "Show less" : "Show all";
+      if (!on) { car.style.scrollBehavior = "auto"; car.scrollLeft = 0; car.style.scrollBehavior = ""; }
+    };
+    // the cards a visitor can see: all of them in the grid, in the carousel those inside its window
+    var seen = function () {
+      var grid = projects.classList.contains("all"), win = box(car);
+      return items.map(function (card) { var r = box(card); return grid || (r.right > win.left + 12 && r.left < win.right - 12); });
+    };
+    // once the grid has been opened, no card waits for the scroll-in reveal any more
+    var settle = function () { items.forEach(function (card) { card.classList.add("in"); card.style.animation = "none"; }); };
     all.addEventListener("click", function () {
-      var toggle = function () {
-        var on = projects.classList.toggle("all");
-        all.setAttribute("aria-pressed", on ? "true" : "false");
-        all.querySelector("span").textContent = on ? "Show less" : "Show all";
-        cards.forEach(function (card) { card.classList.add("in"); });
-        if (!on) car.scrollLeft = 0;
+      if (busy) return;
+      var on = !projects.classList.contains("all");
+      if (calm.matches || !car.animate) { show(on); settle(); return; }
+      busy = true;
+      var was = seen(), will;
+      if (on) { will = items.map(function () { return true; }); }
+      else { show(false); will = seen(); show(true); }           // look ahead: the cards that stay in the carousel's window
+      var move = function () {
+        var from = items.map(box), fromBelow = followers.map(box);
+        show(on); settle();
+        var to = items.map(box), toBelow = followers.map(box), late = 0, runs = [];
+        items.forEach(function (card, i) {
+          if (!will[i]) return;
+          if (was[i]) {                                           // a card that stays in view glides to its new place
+            var dx = from[i].left - to[i].left, dy = from[i].top - to[i].top;
+            if (dx || dy) runs.push(card.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], GLIDE));
+          } else {                                                // a card that comes into view rises in, one after the other
+            runs.push(card.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 140 + 55 * late++, easing: RISE, fill: "backwards" }));
+          }
+        });
+        followers.forEach(function (el, i) {                      // what follows the projects moves with them
+          var dy = fromBelow[i].top - toBelow[i].top;
+          if (dy) runs.push(el.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], GLIDE));
+        });
+        var free = function () { busy = false; };
+        Promise.all(runs.map(function (run) { return run.finished; })).then(free, free);
       };
-      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (document.startViewTransition && !calm) { document.startViewTransition(toggle); } else { toggle(); }
+      if (on) { move(); return; }
+      // closing: the cards that go back behind the edge fade out first
+      var outs = items.filter(function (card, i) { return !will[i]; }).map(function (card) {
+        return card.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(10px)" }], { duration: 170, easing: "ease-in", fill: "forwards" });
+      });
+      var next = function () { move(); outs.forEach(function (out) { out.cancel(); }); };
+      Promise.all(outs.map(function (out) { return out.finished; })).then(next, next);
     });
   }
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+      var late = 0;
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.style.animationDelay = Math.min(late++, 6) * 70 + "ms";   // those that arrive together rise one after the other
+        en.target.classList.add("in"); io.unobserve(en.target);
+      });
     }, { threshold: 0.08 });
     document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
   } else {
