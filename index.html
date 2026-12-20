@@ -289,6 +289,9 @@
     display: inline-flex; align-items: center; justify-content: center;
   }
   .car-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .car-all { width: auto; padding: 0 12px 0 10px; gap: 7px; font: 600 13.5px/1 var(--sans); }
+  .car-all .ic-row, #projects.all .car-all .ic-grid, #projects.all .car-step { display: none; }
+  #projects.all .car-all .ic-row { display: block; }
   .cards {
     display: flex; gap: 21px;
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
@@ -334,6 +337,11 @@
   .cards .it-desc { margin: 0 0 12px; font-size: .89rem; line-height: 1.58; color: var(--ink-2); }
   .cards .it-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; font-size: .83rem; align-items: baseline; }
   .cards .it-links a:hover { color: var(--pop); }
+  /* "Show all": every project at once, as a grid */
+  #projects.all .cards {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px 21px;
+    overflow: visible; scroll-snap-type: none; padding: 24px 0 26px; margin: -14px 0 0;
+  }
 
   .demo-cta {
     align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -369,6 +377,51 @@
   #publications .it-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; align-items: baseline; }
   .lnk-lbl { color: var(--muted); font: 500 .74rem var(--mono); }
   #publications .it-links a:hover { color: var(--pop); }
+
+  /* a small first page beside an entry: _tools/paper_thumbnail.py draws it from the layout of the actual paper */
+  #publications .item.has-thumb { position: relative; padding-left: 104px; min-height: 132px; }
+  .pub-thumb {
+    position: absolute; left: 14px; top: 18px; width: 68px;
+    display: block; overflow: hidden; border-radius: 2px;
+    border: 1px solid var(--sheet-edge);
+    background: linear-gradient(180deg, var(--sheet-top) 0%, var(--sheet-bottom) 100%);
+    box-shadow: 3px 3px 0 -1px var(--sheet-2), 3px 3px 0 0 var(--sheet-edge), 0 1px 2px rgba(25,63,73,.08), 7px 10px 14px -7px var(--fold-shadow);
+    transition: transform .2s cubic-bezier(.2,.9,.3,1.25), box-shadow .2s ease;
+  }
+  a.pub-thumb::after { content: none; }
+  .pub-thumb > svg { display: block; width: 100%; height: 100%; }
+  .pub-thumb > svg path { fill: none; }
+  .pub-thumb .t { stroke: var(--ink); }
+  .pub-thumb .h { stroke: var(--ink); opacity: .8; }
+  .pub-thumb .a { stroke: var(--ink-2); opacity: .62; }
+  .pub-thumb .x { stroke: var(--ink-2); opacity: .36; }
+  .pub-thumb .s { stroke: var(--ink-2); opacity: .26; }
+  .pub-thumb .r { stroke: var(--ink-2); stroke-width: 1; opacity: .5; }
+  .pub-thumb .f { fill: color-mix(in srgb, var(--ink-2) 10%, transparent); stroke: color-mix(in srgb, var(--ink-2) 45%, transparent); stroke-width: 1.5; }
+  /* on hover the page fades back and a badge says that a click opens the paper */
+  .pub-open {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--sheet-top) 74%, transparent);
+    opacity: 0; transition: opacity .18s ease;
+  }
+  .pub-open i {
+    width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--cta-bottom); color: #fff;
+    background: linear-gradient(180deg, var(--cta-top) 0%, var(--cta-mid) 55%, var(--cta-bottom) 100%);
+    box-shadow: var(--shadow-cta);
+    transform: scale(.8); transition: transform .22s cubic-bezier(.2,.9,.3,1.4);
+  }
+  .pub-open svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pub-thumb:hover, .pub-thumb:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 3px 3px 0 -1px var(--sheet-2), 3px 3px 0 0 var(--sheet-edge), 0 1px 2px rgba(25,63,73,.1), 9px 14px 18px -8px var(--fold-shadow);
+  }
+  .pub-thumb:hover .pub-open, .pub-thumb:focus-visible .pub-open { opacity: 1; }
+  .pub-thumb:hover .pub-open i, .pub-thumb:focus-visible .pub-open i { transform: none; }
+  @media (max-width: 620px) {
+    .pub-thumb { display: none; }
+    #publications .item.has-thumb { padding-left: 14px; min-height: 0; }
+  }
 
   footer.site {
     margin-top: 68px; padding-top: 22px; border-top: 1px solid var(--line);
@@ -417,8 +470,9 @@
     <div class="sec-head">
       <h2 class="seclbl">Projects</h2>
       <div class="car-nav">
-        <button class="car-btn" id="carPrev" aria-label="Scroll projects left"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button class="car-btn" id="carNext" aria-label="Scroll projects right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="car-btn car-all" id="carAll" aria-pressed="false" aria-controls="projectCarousel"><svg class="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg><svg class="ic-row" viewBox="0 0 24 24"><rect x="3.5" y="6" width="7" height="12" rx="1"/><rect x="13.5" y="6" width="7" height="12" rx="1"/></svg><span>Show all</span></button>
+        <button class="car-btn car-step" id="carPrev" aria-label="Scroll projects left"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="car-btn car-step" id="carNext" aria-label="Scroll projects right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </div>
 
@@ -483,7 +537,8 @@
   <section id="publications">
     <h2 class="seclbl">Publications</h2>
 
-    <article class="item reveal" id="pub-wordlevel">
+    <article class="item reveal has-thumb" id="pub-wordlevel">
+      <a class="pub-thumb" href="https://github.com/julianschelb/retexo" target="_blank" rel="noopener" title="Open the code" aria-label="Open the code: Learning Word-Level Explanations of Text Reuse in Latin Literature with Little Annotation" style="aspect-ratio:595/842"><svg viewBox="0 0 595 842" aria-hidden="true"><rect class="f" x="389" y="254" width="125" height="26"/><path class="r" d="M68 730h62"/><path class="x" stroke-width="4.9" d="M306 399h218M306 413h220M306 426h218M306 440h218M306 453h143M317 469h207M306 482h218M306 496h218M306 509h220M306 523h220M306 537h218M306 550h218M70 563h5M306 564h218M306 577h218M70 584h218M306 591h218M70 598h218M306 604h218M70 612h218M306 618h218M70 625h218M306 631h218M70 639h220M305 645h218M70 652h220M306 659h218M70 666h218M306 672h218M70 679h218M306 686h218M70 693h218M305 699h220M70 706h220M317 714h207M70 720h219M305 728h218M306 741h218M306 755h220M306 769h219"/><path class="s" stroke-width="4.1" d="M318 216h117M318 224h128M318 237h166M87 242h184M318 250h94M462 249h46M87 254h184M87 266h184M374 265h12M437 272h22M376 274h16M87 278h184M318 288h205M87 290h184M318 299h122M458 299h51M87 302h186M87 314h185M318 312h140M318 320h128M87 326h184M87 338h185M306 340h219M87 350h184M306 352h219M87 362h184M306 364h218M87 374h185M306 376h143M87 386h184M87 398h184M87 410h184M87 421h184M87 433h185M87 445h185M87 457h185M87 469h184M87 481h184M87 493h184M87 505h184M87 517h184M87 529h185M87 541h101M83 736h2M87 739h159M70 749h19M109 749h181M70 759h93M70 769h178"/><path class="a" stroke-width="4.6" d="M254 35h86M142 119h313M118 129h3M122 133h357M165 144h3M169 148h262M87 157h4M92 161h417M170 175h258M202 189h193"/><path class="h" stroke-width="7.8" d="M157 221h44M309 233h4M309 304h4M88 563h64"/><path class="t" stroke-width="8.0" d="M146 80h302M169 96h256"/></svg><span class="pub-open" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span></a>
       <h3 class="it-title">Learning Word-Level Explanations of Text Reuse in Latin Literature with Little Annotation</h3>
       <p class="pub-venue">Preprint</p>
       <p class="authors"><span class="me">Julian Schelb</span>, Michael Wittweiler, Marie Revellio</p>
@@ -491,7 +546,8 @@
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/retexo" target="_blank" rel="noopener">Code</a><a href="https://julianschelb.github.io/retexo/demo/" target="_blank" rel="noopener">Demo</a><a href="https://hf.co/datasets/julian-schelb/latin-classical-intertextuality-edit-scripts" target="_blank" rel="noopener">Data</a></div>
     </article>
 
-    <article class="item reveal" id="pub-locisimiles">
+    <article class="item reveal has-thumb" id="pub-locisimiles">
+      <a class="pub-thumb" href="https://arxiv.org/abs/2601.07533" target="_blank" rel="noopener" title="Open the preprint" aria-label="Open the preprint: Loci Similes: A Benchmark for Extracting Intertextualities in Latin Literature" style="aspect-ratio:595/842"><svg viewBox="0 0 595 842" aria-hidden="true"><rect class="f" x="305" y="221" width="221" height="227"/><path class="r" d="M68 760h62"/><path class="x" stroke-width="4.9" d="M306 531h218M70 538h5M305 545h130M70 560h220M317 565h209M70 573h218M306 579h218M70 587h218M306 592h218M70 600h220M306 606h218M70 614h218M306 620h218M70 628h218M306 633h218M70 641h218M306 647h218M70 654h218M306 660h220M70 668h220M306 674h220M70 682h218M305 687h220M70 695h218M306 701h218M70 709h220M306 714h220M70 722h220M306 728h218M70 736h218M306 741h219M70 749h218M306 755h218M305 769h127"/><path class="s" stroke-width="4.1" d="M315 233h127M87 252h184M315 255h106M87 264h185M315 265h199M315 275h179M87 276h184M87 288h184M336 294h158M87 300h185M337 304h50M87 312h184M336 314h157M87 324h184M337 324h121M87 335h184M315 343h121M87 347h186M315 353h199M87 359h185M315 363h77M87 371h185M336 382h156M87 383h185M337 392h157M87 395h184M337 401h93M87 407h184M336 412h157M87 419h184M337 421h157M87 431h186M337 431h100M87 443h184M87 455h184M306 462h218M87 467h184M306 474h220M87 479h184M305 486h218M87 491h185M305 498h218M87 503h184M87 515h146M83 766h2M86 769h175"/><path class="a" stroke-width="5.0" d="M161 115h274M188 130h220M118 140h3M122 144h357M165 154h3M169 158h262M87 168h4M92 172h417M170 185h258M202 199h193"/><path class="h" stroke-width="6.0" d="M157 229h44M88 538h64"/><path class="t" stroke-width="8.0" d="M116 78h361M239 94h116"/></svg><span class="pub-open" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span></a>
       <h3 class="it-title">Loci Similes: A Benchmark for Extracting Intertextualities in Latin Literature</h3>
       <p class="pub-venue">Findings of the Association for Computational Linguistics: EMNLP</p>
       <p class="authors"><span class="me">Julian Schelb</span>, Michael Wittweiler, Marie Revellio, Barbara Feichtinger, Andreas Spitz</p>
@@ -499,7 +555,8 @@
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://arxiv.org/abs/2601.07533" target="_blank" rel="noopener">Preprint</a><a href="https://github.com/julianschelb/locisimiles" target="_blank" rel="noopener">Code</a><a href="https://pypi.org/project/locisimiles/" target="_blank" rel="noopener">Package</a><a href="https://www.loci-similes.net/" target="_blank" rel="noopener">Dataset</a></div>
     </article>
 
-    <article class="item reveal" id="pub-rupsycho">
+    <article class="item reveal has-thumb" id="pub-rupsycho">
+      <a class="pub-thumb" href="https://aclanthology.org/2026.lrec-1.661/" target="_blank" rel="noopener" title="Open the paper" aria-label="Open the paper: R.U.Psycho? A Framework for Robust Unified Psychometric Testing of Language Models" style="aspect-ratio:595/842"><svg viewBox="0 0 595 842" aria-hidden="true"><path class="r" d="M89 754h125"/><path class="x" stroke-width="4.8" d="M135 359h9M307 360h218M307 372h218M71 381h220M307 383h182M72 393h219M317 398h209M72 405h218M307 410h218M72 417h218M307 421h218M72 429h219M307 433h219M72 441h189M307 445h218M81 453h208M307 457h218M72 465h218M307 469h218M72 477h218M307 481h219M72 489h218M307 493h218M72 501h218M307 505h218M72 513h218M307 517h219M72 525h218M307 529h218M72 537h218M307 541h219M72 549h218M307 553h219M72 561h164M307 565h218M81 573h209M307 577h199M72 585h219M317 591h208M72 597h218M307 603h219M72 609h219M307 615h219M72 621h218M307 627h218M72 632h218M307 639h218M72 644h218M307 651h218M72 656h218M307 663h218M72 668h150M307 675h219M81 680h208M307 687h218M72 692h219M307 699h210M72 704h219M317 713h208M72 716h218M307 725h219M72 728h218M306 737h218M71 740h218M307 748h219M307 760h209M286 783h24M150 813h295"/><path class="s" stroke-width="4.0" d="M72 206h453M72 217h453M72 228h454M72 239h455M72 250h453M72 260h453M72 271h453M72 282h453M72 293h453M72 304h453M72 315h161M72 337h414M85 760h2M87 763h134M77 806h440"/><path class="a" stroke-width="4.8" d="M133 141h329M178 151h3M182 153h236M133 165h329"/><path class="h" stroke-width="5.8" d="M278 193h40M157 359h69"/><path class="t" stroke-width="8.4" d="M93 90h410M202 108h192"/></svg><span class="pub-open" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span></a>
       <h3 class="it-title">R.U.Psycho? A Framework for Robust Unified Psychometric Testing of Language Models</h3>
       <p class="pub-venue">Language Resources and Evaluation Conference (LREC)</p>
       <p class="authors"><span class="me">Julian Schelb</span>, Orr Borin, David Garcia, Andreas Spitz</p>
@@ -507,7 +564,8 @@
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://aclanthology.org/2026.lrec-1.661/" target="_blank" rel="noopener">Paper</a><a href="https://github.com/julianschelb/rupsycho" target="_blank" rel="noopener">Code</a></div>
     </article>
 
-    <article class="item reveal" id="pub-topic">
+    <article class="item reveal has-thumb" id="pub-topic">
+      <a class="pub-thumb" href="https://aclanthology.org/2024.acl-srw.22" target="_blank" rel="noopener" title="Open the paper" aria-label="Open the paper: Assessing In-context Learning and Fine-tuning for Topic Classification of German Web Data" style="aspect-ratio:595/842"><svg viewBox="0 0 595 842" aria-hidden="true"><path class="x" stroke-width="6.6" d="M306 228h219M306 241h33M317 255h209M306 268h218M305 282h218M305 295h220M306 309h218M306 322h219M306 336h220M306 350h219M306 363h218M306 377h219M306 390h220M306 404h220M306 417h218M306 431h218M306 444h218M306 458h218M306 472h218M306 485h218M306 499h218M306 512h218M306 526h218M306 539h95M317 553h209M70 559h5M306 566h218M70 580h220M306 580h220M70 593h218M305 593h218M70 607h220M306 607h218M70 621h220M306 621h220M70 634h218M306 634h220M70 648h220M306 648h220M70 661h219M306 661h220M70 675h220M306 675h218M70 688h219M306 688h219M70 702h220M306 702h218M70 715h218M306 715h218M70 729h220M306 729h218M70 743h218M306 743h218M70 756h220M306 756h218M70 770h218M306 770h158M290 788h16"/><path class="s" stroke-width="5.5" d="M87 249h184M87 261h184M87 273h185M87 285h186M87 297h184M87 309h184M87 321h184M87 333h185M87 345h185M87 357h185M87 369h184M87 381h184M87 393h184M87 405h186M87 417h184M87 428h185M87 440h184M87 452h184M87 464h184M87 476h185M87 488h185M87 500h184M87 512h184M87 524h185M87 536h165M33 802h529M170 813h253"/><path class="a" stroke-width="7.2" d="M155 124h284M219 138h160M215 135h4M180 152h238M176 149h4M242 166h110M250 180h95M115 193h364"/><path class="h" stroke-width="8.7" d="M157 228h44M88 559h64"/><path class="t" stroke-width="11.6" d="M154 82h286M159 98h275"/></svg><span class="pub-open" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span></a>
       <h3 class="it-title">Assessing In-context Learning and Fine-tuning for Topic Classification of German Web Data</h3>
       <p class="pub-venue">ACL Student Research Workshop</p>
       <p class="authors"><span class="me">Julian Schelb</span>, Roberto Ulloa, Andreas Spitz</p>
@@ -515,7 +573,8 @@
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://aclanthology.org/2024.acl-srw.22" target="_blank" rel="noopener">Paper</a><a href="https://github.com/julianschelb/Topic-Classification" target="_blank" rel="noopener">Code</a></div>
     </article>
 
-    <article class="item reveal" id="pub-ecce">
+    <article class="item reveal has-thumb" id="pub-ecce">
+      <a class="pub-thumb" href="https://doi.org/10.1145/3487553.3524237" target="_blank" rel="noopener" title="Open the paper" aria-label="Open the paper: ECCE: Entity-centric Corpus Exploration Using Contextual Implicit Networks" style="aspect-ratio:612/792"><svg viewBox="0 0 612 792" aria-hidden="true"><path class="r" d="M54 634h240"/><path class="x" stroke-width="2.0" d="M317 251h240M317 262h240M53 265h240M317 273h240M53 276h241M317 284h240M53 287h241M317 295h241M53 298h240M317 306h240M53 309h240M317 317h232M53 320h240M327 328h230M53 331h240M317 339h241M53 342h240M317 350h240M53 353h240M317 361h240M53 364h241M317 372h240M53 374h240M317 383h240M53 385h241M317 394h190M53 396h241M327 405h230M53 407h240M317 416h240M53 418h240M317 427h240M53 429h138M317 438h240M317 448h240M317 459h240M53 465h241M317 470h241M53 476h168M317 481h240M317 492h218M317 505h202M53 511h214M333 518h224M342 527h189M333 540h225M342 549h217M333 562h225M342 571h217M317 593h5M53 597h5M317 606h241M53 611h240M317 617h221M53 622h241M317 630h241M317 639h241M317 650h240M317 661h240M317 672h241M53 681h192M317 683h240M317 694h240M317 705h194"/><path class="s" stroke-width="1.5" d="M53 536h241M53 546h241M53 557h240M53 567h241M53 576h189M53 640h240M53 648h240M53 656h240M53 664h241M53 672h133M53 690h133M53 697h103M53 705h113"/><path class="a" stroke-width="2.3" d="M151 136h63M391 136h76M120 149h125M380 149h97M136 161h93M344 161h170M143 173h80M383 173h91M138 195h89M395 195h67M128 207h108M365 207h127M135 219h94M382 219h93M137 231h91M389 231h80"/><path class="h" stroke-width="5.8" d="M53 251h58M53 451h81M53 497h61M53 526h86M334 593h87M70 597h86"/><path class="t" stroke-width="9.9" d="M146 92h318M165 112h281"/></svg><span class="pub-open" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span></a>
       <h3 class="it-title">ECCE: Entity-centric Corpus Exploration Using Contextual Implicit Networks</h3>
       <p class="pub-venue">Companion Proceedings of the Web Conference</p>
       <p class="authors"><span class="me">Julian Schelb</span>, Maud Ehrmann, Matteo Romanello, Andreas Spitz</p>
@@ -523,7 +582,8 @@
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://doi.org/10.1145/3487553.3524237" target="_blank" rel="noopener">Paper</a><a href="https://github.com/julianschelb/ecce" target="_blank" rel="noopener">Code</a><a href="https://pypi.org/project/implicit-word-network/" target="_blank" rel="noopener">Package</a><a href="https://www.corpus-exploration.net/" target="_blank" rel="noopener">Demo</a></div>
     </article>
 
-    <article class="item reveal" id="pub-tagpag">
+    <article class="item reveal has-thumb" id="pub-tagpag">
+      <a class="pub-thumb" href="https://arxiv.org/abs/2502.16150" target="_blank" rel="noopener" title="Open the preprint" aria-label="Open the preprint: Tag-Pag: A Dedicated Tool for Systematic Web Page Annotations" style="aspect-ratio:612/792"><svg viewBox="0 0 612 792" aria-hidden="true"><path class="x" stroke-width="5.5" d="M133 357h344M134 370h344M134 382h343M134 394h344M134 406h344M134 418h71M133 439h344M134 451h344M134 463h344M134 475h343M134 487h343M134 499h343M134 511h147M133 567h344M134 579h344M134 591h343M134 603h344M134 615h343M134 627h344M134 639h343M134 651h161M133 675h345M133 687h345M304 729h5"/><path class="a" stroke-width="6.1" d="M145 191h320M262 204h87M176 225h3M180 228h255M286 241h40M136 252h3M139 255h336M285 268h40M281 296h49"/><path class="h" stroke-width="8.7" d="M134 334h59M134 543h107"/><path class="t" stroke-width="12.4" d="M152 137h305M223 160h164"/></svg><span class="pub-open" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span></a>
       <h3 class="it-title">Tag-Pag: A Dedicated Tool for Systematic Web Page Annotations</h3>
       <p class="pub-venue">Preprint</p>
       <p class="authors">Anton Pogrebnjak, <span class="me">Julian Schelb</span>, Andreas Spitz, Celina Kacperski, Roberto Ulloa</p>
@@ -531,7 +591,8 @@
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://arxiv.org/abs/2502.16150" target="_blank" rel="noopener">Preprint</a><a href="https://github.com/Pantonius/TagPag" target="_blank" rel="noopener">Code</a></div>
     </article>
 
-    <article class="item reveal">
+    <article class="item reveal has-thumb" id="pub-classifiers">
+      <a class="pub-thumb" href="https://aclanthology.org/2026.eacl-srw.64/" target="_blank" rel="noopener" title="Open the paper" aria-label="Open the paper: An Evaluation of Classifiers for Mapping Generative LLM Responses to Answer Options of Multiple-choice Questionnaires" style="aspect-ratio:595/842"><svg viewBox="0 0 595 842" aria-hidden="true"><path class="x" stroke-width="6.6" d="M306 228h218M306 241h218M305 255h219M306 268h220M306 282h218M306 295h165M317 309h209M306 322h218M306 336h218M306 350h218M306 363h219M306 377h218M306 390h220M306 404h218M306 417h218M306 431h218M306 444h220M306 458h218M306 472h220M306 485h218M306 499h220M306 512h218M306 526h220M306 539h220M306 553h218M70 559h5M305 566h218M70 580h218M306 580h220M70 593h218M306 593h219M70 607h218M306 607h218M70 621h219M306 621h195M70 634h218M306 642h220M70 648h218M305 655h220M70 661h219M306 668h220M70 675h218M306 682h218M70 688h219M306 695h181M70 702h218M70 715h218M70 729h220M327 729h198M70 743h220M327 743h198M70 756h218M327 756h196M70 770h218M327 770h116M290 788h16"/><path class="s" stroke-width="5.5" d="M87 249h184M87 261h184M87 273h184M87 285h184M87 297h185M87 309h185M87 321h185M87 333h184M87 345h185M87 357h184M87 369h184M87 381h185M87 393h184M87 405h185M87 417h185M87 428h185M87 440h184M87 452h184M87 464h185M87 476h184M87 488h185M87 500h184M87 512h184M87 524h184M87 536h176M310 716h215M99 802h396M199 813h197M178 824h238"/><path class="a" stroke-width="7.2" d="M160 116h74M358 116h77M142 130h110M341 130h110M121 144h153M320 144h152M163 169h68M361 169h71M142 183h110M341 183h110M124 197h147M322 197h149"/><path class="h" stroke-width="8.7" d="M157 228h44M88 559h64"/><path class="t" stroke-width="11.6" d="M76 78h441M142 94h309"/></svg><span class="pub-open" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span></a>
       <h3 class="it-title">An Evaluation of Classifiers for Mapping Generative LLM Responses to Answer Options of Multiple-choice Questionnaires</h3>
       <p class="pub-venue">EACL Student Research Workshop</p>
       <p class="authors">Alisea Stroligo, Anna Shamray, <span class="me">Julian Schelb</span>, Andreas Spitz</p>
@@ -564,6 +625,20 @@
     var step = function () { return car.querySelector(".item").offsetWidth + (parseFloat(getComputedStyle(car).columnGap) || 0); };
     document.getElementById("carPrev").addEventListener("click", function () { car.scrollBy({ left: -step(), behavior: "smooth" }); });
     document.getElementById("carNext").addEventListener("click", function () { car.scrollBy({ left: step(), behavior: "smooth" }); });
+    var projects = document.getElementById("projects"), all = document.getElementById("carAll");
+    var cards = car.querySelectorAll(".item");
+    cards.forEach(function (card, i) { card.style.viewTransitionName = "project-" + (i + 1); });
+    all.addEventListener("click", function () {
+      var toggle = function () {
+        var on = projects.classList.toggle("all");
+        all.setAttribute("aria-pressed", on ? "true" : "false");
+        all.querySelector("span").textContent = on ? "Show less" : "Show all";
+        cards.forEach(function (card) { card.classList.add("in"); });
+        if (!on) car.scrollLeft = 0;
+      };
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (document.startViewTransition && !calm) { document.startViewTransition(toggle); } else { toggle(); }
+    });
   }
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
