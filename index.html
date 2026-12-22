@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Julian Schelb — NLP Researcher</title>
+<title>Julian Schelb</title>
 <meta name="description" content="Julian Schelb is an NLP researcher at the University of Konstanz, software engineer, and data science and AI consultant. Research on intertextuality in Latin literature, evaluation of large language models, and web data for the social sciences.">
 <meta name="author" content="Julian Schelb">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://julian-schelb.com/">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="Julian Schelb — NLP Researcher">
+<meta property="og:title" content="Julian Schelb">
 <meta property="og:description" content="NLP researcher at the University of Konstanz working on intertextuality in Latin literature, LLM evaluation, and web data for the social sciences.">
 <meta property="og:url" content="https://julian-schelb.com/">
 <meta property="og:image" content="https://julian-schelb.com/images/me_compressed.jpg">
 <meta property="og:site_name" content="Julian Schelb">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Julian Schelb — NLP Researcher">
+<meta name="twitter:title" content="Julian Schelb">
 <meta name="twitter:description" content="NLP researcher at the University of Konstanz working on intertextuality in Latin literature, LLM evaluation, and web data for the social sciences.">
 <meta name="theme-color" content="#f9f6ef">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
@@ -34,7 +34,7 @@
       "@type": "ProfilePage",
       "@id": "https://julian-schelb.com/#page",
       "url": "https://julian-schelb.com/",
-      "name": "Julian Schelb — NLP Researcher",
+      "name": "Julian Schelb",
       "mainEntity": { "@id": "https://julian-schelb.com/#person" }
     },
     {
@@ -249,7 +249,7 @@
 
 
   /* ---- hover cards in the intro ---- */
-  .pop { position: relative; text-decoration: underline dotted var(--pop) 1.5px; text-underline-offset: 4px; cursor: help; }
+  .pop { position: relative; cursor: help; }
   .popcard {
     position: absolute; left: 50%; top: calc(100% + 12px); transform: translateX(-50%) translateY(6px);
     width: 320px; max-width: 82vw; z-index: 10;
@@ -425,12 +425,6 @@
   @media (max-width: 620px) {
     .pub-thumb { display: none; }
     #publications .item.has-thumb { padding-left: 14px; min-height: 0; }
-  }
-
-  footer.site {
-    margin-top: 68px; padding-top: 22px; border-top: 1px solid var(--line);
-    color: var(--muted); font: 400 .8rem var(--mono);
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
 
   /* an entry rises into place when it first scrolls into view: a keyframe animation, so that it cannot collide
@@ -615,11 +609,6 @@
   </section>
   </main>
 
-  <footer class="site">
-    <span>Julian Schelb</span>
-    <span>A single HTML file, no trackers.</span>
-  </footer>
-
 </div>
 <script>
 (function () {
@@ -643,7 +632,7 @@
     document.getElementById("carNext").addEventListener("click", function () { car.scrollBy({ left: step(), behavior: "smooth" }); });
     var projects = document.getElementById("projects"), all = document.getElementById("carAll");
     var items = [].slice.call(car.querySelectorAll(".item"));
-    var followers = [document.getElementById("publications"), document.querySelector("footer.site")];
+    var followers = [document.getElementById("publications")];
     var box = function (el) { return el.getBoundingClientRect(); };
     var GLIDE = { duration: 520, easing: "cubic-bezier(.2,0,0,1)" }, RISE = "cubic-bezier(.2,.8,.2,1)", busy = false;
     var show = function (on) {
