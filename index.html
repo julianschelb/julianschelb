@@ -363,6 +363,7 @@
   }
   .demo-cta:hover, .demo-cta:focus-visible { filter: brightness(.9); }
   .demo-cta:hover svg, .demo-cta:focus-visible svg { transform: translate(2px,-2px); }
+  #project-citation-graph .demo-cta:is(:hover, :focus-visible) svg { transform: translateY(2px); }
 
   /* ---- publications, archivist style ---- */
   #publications .item {
@@ -509,10 +510,11 @@
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/rupsycho" target="_blank" rel="noopener">GitHub</a><a href="#pub-rupsycho">Paper</a></div>
     </article>
 
-    <article class="item reveal">
-      <h3 class="it-title">Citation Graph: how the papers of a collection relate</h3>
+    <article class="item reveal" id="project-citation-graph">
+      <h3 class="it-title">Citation Graph: a Zotero plugin to visualize connections between papers</h3>
       <p class="kick">Zotero plugin</p>
-      <p class="it-desc">Opens a tab beside the Zotero library with three views of a collection. A graph and a timeline draw which paper builds on which, from the reference lists in OpenAlex and Semantic Scholar. On the desk every paper is a sheet showing a page of its PDF, to arrange, group and link by hand.</p>
+      <p class="it-desc">Select a Zotero collection to see which papers cite each other. The plugin looks up references in OpenAlex and Semantic Scholar and displays citation links in a graph or on a timeline. In the Desk view, you can group PDFs, add notes and draw your own links between papers.</p>
+      <a class="demo-cta" href="https://github.com/julianschelb/zotero-citation-graph/releases/latest">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-citation-graph" target="_blank" rel="noopener">GitHub</a></div>
     </article>
 
@@ -632,6 +634,30 @@
     // the whole page fades from one theme to the other; where the browser cannot do that, it switches at once
     if (document.startViewTransition && !calm.matches) { document.startViewTransition(swap); } else { swap(); }
     try { localStorage.setItem("theme", dark ? "light" : "dark"); } catch (e) {}
+  });
+  // The XPI filename includes the version. Ask GitHub only when someone requests the download.
+  var plugin = document.querySelector("#project-citation-graph .demo-cta");
+  plugin.addEventListener("click", async function (event) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    var destination = plugin.href;
+    try {
+      var response = await fetch("https://api.github.com/repos/julianschelb/zotero-citation-graph/releases/latest", {
+        signal: AbortSignal.timeout(4000), referrerPolicy: "no-referrer"
+      });
+      if (response.ok) {
+        var release = await response.json();
+        var installer = release.assets.find(function (asset) {
+          return asset.state === "uploaded" && asset.name.endsWith(".xpi");
+        });
+        if (installer && installer.browser_download_url.startsWith("https://github.com/julianschelb/zotero-citation-graph/releases/download/")) {
+          destination = installer.browser_download_url;
+        }
+      }
+    } catch (error) {
+      // The release page also works when the API is unavailable.
+    }
+    window.location.assign(destination);
   });
   var car = document.getElementById("projectCarousel");
   if (car) {
