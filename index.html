@@ -189,7 +189,7 @@
     font-size: 16px; line-height: 1.6; font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
-  .page { max-width: 900px; margin: 0 auto; padding: 0 24px 90px; }
+  .page { max-width: 900px; margin: 0 auto; padding: 0 24px 36px; }
   a { color: var(--accent); text-decoration: none; font-weight: 500; }
   a[target="_blank"]::after {
     content: ""; display: inline-block; width: .68em; height: .68em; margin-left: 4px;
@@ -428,6 +428,21 @@
     #publications .item.has-thumb { padding-left: 14px; min-height: 0; }
   }
 
+  /* ---- footer ---- */
+  .membership {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line);
+    font-size: .85rem; line-height: 1.5; color: var(--muted);
+  }
+  .membership strong { display: block; font-weight: 500; color: var(--ink-2); }
+  .membership a { border-radius: 8px; cursor: zoom-in; }
+  .membership a::after { content: none; }
+  .membership img {
+    display: block; border-radius: inherit;
+    box-shadow: 0 0 0 1px var(--line), var(--shadow-btn);
+  }
+  .membership a:hover { outline: 2px solid var(--accent); outline-offset: 3px; }
+
   /* an entry rises into place when it first scrolls into view: a keyframe animation, so that it cannot collide
      with the transitions the entries have for hover */
   @media (prefers-reduced-motion: no-preference) {
@@ -618,6 +633,13 @@
     </article>
   </section>
   </main>
+
+  <footer class="membership">
+    <a href="images/psf-supporting-member.png" target="_blank" rel="noopener">
+      <img src="images/psf-supporting-member.png" width="64" height="64" loading="lazy" alt="View full-size PSF supporting member badge">
+    </a>
+    <span>Supporting member<strong>Python Software Foundation</strong></span>
+  </footer>
 
 </div>
 <script>
