@@ -25,6 +25,7 @@
 - Loci Similes dataset explorer (the benchmark's references, translations and versions in the browser): https://www.loci-similes.net/
 - locisimiles (Python package for Latin intertextuality detection): https://github.com/julianschelb/locisimiles and https://pypi.org/project/locisimiles/
 - rupsycho (psychometric testing of language models): https://github.com/julianschelb/rupsycho
-- Citation Graph for Zotero (plugin: citation graph, timeline and a desk of papers for a Zotero collection): https://github.com/julianschelb/zotero-citation-graph
+- Citation Graph for Zotero (plugin for exploring citations in a graph or timeline and reading PDFs alongside them): https://github.com/julianschelb/zotero-citation-graph
+- Paper Canvas for Zotero (plugin for arranging papers, individual PDF pages, notes and images on a canvas): https://github.com/julianschelb/zotero-paper-canvas
 - HMLC (Python package for hierarchical multilabel text classification): https://github.com/julianschelb/hmlc and https://pypi.org/project/hmlc/
 - ECCE live demo: https://dimtools.uni-konstanz.de/ecce/

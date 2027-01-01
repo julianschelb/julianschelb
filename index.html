@@ -363,7 +363,7 @@
   }
   .demo-cta:hover, .demo-cta:focus-visible { filter: brightness(.9); }
   .demo-cta:hover svg, .demo-cta:focus-visible svg { transform: translate(2px,-2px); }
-  #project-citation-graph .demo-cta:is(:hover, :focus-visible) svg { transform: translateY(2px); }
+  :is(#project-citation-graph, #project-paper-canvas) .demo-cta:is(:hover, :focus-visible) svg { transform: translateY(2px); }
 
   /* ---- publications, archivist style ---- */
   #publications .item {
@@ -528,9 +528,17 @@
     <article class="item reveal" id="project-citation-graph">
       <h3 class="it-title">Citation Graph: a Zotero plugin to visualize connections between papers</h3>
       <p class="kick">Zotero plugin</p>
-      <p class="it-desc">Select a Zotero collection to see which papers cite each other. The plugin looks up references in OpenAlex and Semantic Scholar and displays citation links in a graph or on a timeline. In the Desk view, you can group PDFs, add notes and draw your own links between papers.</p>
+      <p class="it-desc">Select a Zotero collection to see which papers cite each other. The graph and timeline show links extracted from local PDFs or looked up in OpenAlex and Semantic Scholar. Click a paper to read and annotate its PDF alongside the graph without leaving your collection.</p>
       <a class="demo-cta" href="https://github.com/julianschelb/zotero-citation-graph/releases/latest">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-citation-graph" target="_blank" rel="noopener">GitHub</a></div>
+    </article>
+
+    <article class="item reveal" id="project-paper-canvas">
+      <h3 class="it-title">Paper Canvas for Zotero</h3>
+      <p class="kick">Zotero plugin</p>
+      <p class="it-desc">Drag papers from your Zotero library onto a canvas. Pin a page from one paper beside a figure from another, add a note and draw a line to explain the connection. Keep a separate canvas for each question and return to it as your reading progresses.</p>
+      <a class="demo-cta" href="https://github.com/julianschelb/zotero-paper-canvas/releases/latest">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-paper-canvas" target="_blank" rel="noopener">GitHub</a></div>
     </article>
 
     <article class="item reveal" id="project-hmlc">
@@ -658,28 +666,31 @@
     try { localStorage.setItem("theme", dark ? "light" : "dark"); } catch (e) {}
   });
   // The XPI filename includes the version. Ask GitHub only when someone requests the download.
-  var plugin = document.querySelector("#project-citation-graph .demo-cta");
-  plugin.addEventListener("click", async function (event) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    var destination = plugin.href;
-    try {
-      var response = await fetch("https://api.github.com/repos/julianschelb/zotero-citation-graph/releases/latest", {
-        signal: AbortSignal.timeout(4000), referrerPolicy: "no-referrer"
-      });
-      if (response.ok) {
-        var release = await response.json();
-        var installer = release.assets.find(function (asset) {
-          return asset.state === "uploaded" && asset.name.endsWith(".xpi");
+  ["citation-graph", "paper-canvas"].forEach(function (name) {
+    var repository = "zotero-" + name;
+    var plugin = document.querySelector("#project-" + name + " .demo-cta");
+    plugin.addEventListener("click", async function (event) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      var destination = plugin.href;
+      try {
+        var response = await fetch("https://api.github.com/repos/julianschelb/" + repository + "/releases/latest", {
+          signal: AbortSignal.timeout(4000), referrerPolicy: "no-referrer"
         });
-        if (installer && installer.browser_download_url.startsWith("https://github.com/julianschelb/zotero-citation-graph/releases/download/")) {
-          destination = installer.browser_download_url;
+        if (response.ok) {
+          var release = await response.json();
+          var installer = release.assets.find(function (asset) {
+            return asset.state === "uploaded" && asset.name.endsWith(".xpi");
+          });
+          if (installer && installer.browser_download_url.startsWith("https://github.com/julianschelb/" + repository + "/releases/download/")) {
+            destination = installer.browser_download_url;
+          }
         }
+      } catch (error) {
+        // The release page also works when the API is unavailable.
       }
-    } catch (error) {
-      // The release page also works when the API is unavailable.
-    }
-    window.location.assign(destination);
+      window.location.assign(destination);
+    });
   });
   var car = document.getElementById("projectCarousel");
   if (car) {
