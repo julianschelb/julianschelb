@@ -319,11 +319,24 @@
   .cards {
     --card-width: 287px;
     --card-gap: 21px;
+    --edge-fade: linear-gradient(to right, #000 calc(100% - clamp(24px, 5vw, 36px)), transparent);
     display: flex; gap: var(--card-gap);
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
     padding: 24px 24px 48px; margin: -14px -24px -22px;
     scroll-padding-left: 24px;
     scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  /* The fade belongs to the scroll window, so the cards move beneath it. */
+  #projects:not(.all) .cards.has-more:not(:has(a:focus-visible)) {
+    mask-image: var(--edge-fade);
+  }
+  /* The extra mask width keeps both shadows visible as the fade moves past the card. */
+  .cards .revealing-edge {
+    mask-image: var(--edge-fade);
+    mask-clip: no-clip;
+    mask-repeat: repeat-y;
+    mask-size: 200% 100%;
+    mask-position: center;
   }
   .cards::-webkit-scrollbar { height: 6px; }
   .cards::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
@@ -709,6 +722,26 @@
     var followers = [document.getElementById("publications")];
     var box = function (el) { return el.getBoundingClientRect(); };
     var GLIDE = { duration: 520, easing: "cubic-bezier(.2,0,0,1)" }, RISE = "cubic-bezier(.2,.8,.2,1)", busy = false;
+    // Scroll snapping can leave the trailing padding offscreen even when the last card is visible.
+    var updateEdge = function () {
+      var lastCard = items[items.length - 1];
+      car.classList.toggle("has-more", !!lastCard && box(lastCard).right > box(car).right + 1);
+    };
+    car.addEventListener("scroll", updateEdge, { passive: true });
+    window.addEventListener("resize", updateEdge);
+    updateEdge();
+
+    // Start at the old viewport edge and sweep past the sheet's shadow.
+    var revealEdge = function (card, clippedWidth) {
+      card.classList.add("revealing-edge");
+      var reveal = card.animate({
+        maskPosition: ["calc(100% - " + clippedWidth + "px) center", "center"],
+        scale: [1, 1.012, 1]
+      }, { duration: 440, easing: "cubic-bezier(.38,0,.24,1)" });
+      var clear = function () { card.classList.remove("revealing-edge"); };
+      reveal.onfinish = reveal.oncancel = clear;
+      return reveal;
+    };
     // Update the controls once per click. Measuring the cards temporarily switches layouts.
     var updateControls = function (expanded) {
       all.setAttribute("aria-expanded", String(expanded));
@@ -720,7 +753,10 @@
     };
     var show = function (on) {
       projects.classList.toggle("all", on);
-      if (!on) { car.style.scrollBehavior = "auto"; car.scrollLeft = 0; car.style.scrollBehavior = ""; }
+      if (!on) {
+        car.style.scrollBehavior = "auto"; car.scrollLeft = 0; car.style.scrollBehavior = "";
+        updateEdge();
+      }
     };
     // the cards a visitor can see: all of them in the grid, in the carousel those inside its window
     var seen = function () {
@@ -740,11 +776,13 @@
       else { show(false); will = seen(); show(true); }           // look ahead: the cards that stay in the carousel's window
       var move = function () {
         var from = items.map(box), fromBelow = followers.map(box);
+        var rightEdge = on && car.classList.contains("has-more") ? box(car).right : Infinity;
         show(on); settle();
         var to = items.map(box), toBelow = followers.map(box), late = 0, runs = [];
         items.forEach(function (card, i) {
           if (!will[i]) return;
           if (was[i]) {                                           // a card that stays in view glides to its new place
+            if (from[i].right > rightEdge) runs.push(revealEdge(card, from[i].right - rightEdge));
             var dx = from[i].left - to[i].left, dy = from[i].top - to[i].top;
             if (dx || dy) runs.push(card.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], GLIDE));
           } else {                                                // a card that comes into view rises in, one after the other
