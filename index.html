@@ -721,23 +721,148 @@
   var car = document.getElementById("projectCarousel");
   if (car) {
     var step = function () { return car.querySelector(".item").offsetWidth + (parseFloat(getComputedStyle(car).columnGap) || 0); };
-    document.getElementById("carPrev").addEventListener("click", function () { car.scrollBy({ left: -step() }); });
-    document.getElementById("carNext").addEventListener("click", function () { car.scrollBy({ left: step() }); });
     var projects = document.getElementById("projects"), all = document.getElementById("carAll");
     var arrows = projects.querySelectorAll(".car-step");
     var items = [].slice.call(car.querySelectorAll(".item"));
-    var followers = [document.getElementById("publications")];
+    // The target can change while the grid is still being drawn.
+    var expanded = false, transition = null;
+    var publications = document.getElementById("publications");
     var box = function (el) { return el.getBoundingClientRect(); };
-    var GLIDE = { duration: 520, easing: "cubic-bezier(.2,0,0,1)" }, RISE = "cubic-bezier(.2,.8,.2,1)", busy = false;
+    var GLIDE = "cubic-bezier(.2,0,0,1)", RISE = "cubic-bezier(.2,.8,.2,1)";
+
     // Scroll snapping can leave the trailing padding offscreen even when the last card is visible.
     var updateEdge = function () {
       var lastCard = items[items.length - 1];
       car.classList.toggle("has-more", !!lastCard && box(lastCard).right > box(car).right + 1);
     };
     car.addEventListener("scroll", updateEdge, { passive: true });
+    updateEdge();
+
+    function updateControls() {
+      all.setAttribute("aria-expanded", String(expanded));
+      all.setAttribute("aria-label", expanded ? "Show less" : "Show all");
+      arrows.forEach(function (arrow) {
+        arrow.disabled = expanded;
+        arrow.setAttribute("aria-hidden", String(expanded));
+      });
+    }
+
+    function showCarousel(offset) {
+      projects.classList.remove("all");
+      car.scrollTo({ left: offset, behavior: "instant" });
+      updateEdge();
+    }
+
+    // Use the grid as the common coordinate system in both directions. Keep the
+    // carousel offset so reversing an opening returns to the card we started on.
+    function startTransition() {
+      var opening = expanded;
+      if (!opening) showCarousel(0);
+      var offset = car.scrollLeft, viewport = box(car);
+      var row = items.map(box), below = box(publications).top;
+      var hasMore = car.classList.contains("has-more");
+
+      projects.classList.add("all");
+      var grid = items.map(box), shift = below - box(publications).top;
+      var runs = [], late = 0;
+      function animate(element, frames, timing) {
+        if (!opening) frames.reverse();
+        runs.push(element.animate(frames, Object.assign({ fill: "both" }, timing)));
+      }
+
+      items.forEach(function (card, i) {
+        var visible = row[i].right > viewport.left + 12 && row[i].left < viewport.right - 12;
+        if (!visible) {
+          // Stagger cards only on the first opening. Closing fades them out together.
+          animate(card, [
+            { opacity: 0, visibility: "hidden", transform: opening ? "translateY(16px)" : "translateY(10px)" },
+            { opacity: 1, visibility: "visible", transform: "none" }
+          ], opening ? { duration: 420, delay: 140 + 55 * late++, easing: RISE }
+                     : { duration: 170, easing: "ease-in" });
+          return;
+        }
+
+        // Move the clipped edge with its card, including when playback reverses.
+        var clipped = row[i].right - viewport.right;
+        if (hasMore && clipped > 0) {
+          card.classList.add("revealing-edge");
+          animate(card, [
+            { maskPosition: "calc(100% - " + clipped + "px) center", scale: 1 },
+            { scale: 1.012 },
+            { maskPosition: "center", scale: 1 }
+          ], { duration: 440, easing: "cubic-bezier(.38,0,.24,1)" });
+        }
+        var dx = row[i].left - grid[i].left, dy = row[i].top - grid[i].top;
+        if (dx || dy) animate(card, [
+          { transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }
+        ], { duration: 520, easing: GLIDE });
+      });
+
+      if (shift) animate(publications, [
+        { transform: "translateY(" + shift + "px)" }, { transform: "none" }
+      ], { duration: 520, delay: opening ? 0 : 170, easing: GLIDE });
+      return { opening: opening, offset: offset, runs: runs };
+    }
+
+    // Reverse each track at its current frame. Drop any unplayed stagger so a
+    // second click responds immediately, even before a card has started moving.
+    function reverseTransition() {
+      var forward = expanded === transition.opening;
+      transition.runs.forEach(function (run) {
+        var timing = run.effect.getTiming();
+        var elapsed = Math.max(0, Math.min(timing.duration, run.currentTime - timing.delay));
+        if (timing.delay) run.effect.updateTiming({ delay: 0 });
+        run.currentTime = elapsed;
+        run.playbackRate = forward ? 1 : -1;
+        // play() would rewind a track that is already at its requested endpoint.
+        if (elapsed === (forward ? timing.duration : 0)) run.finish();
+        else run.play();
+      });
+    }
+
+    function finishTransition() {
+      var offset = transition ? transition.offset : 0;
+      if (transition) {
+        transition.runs.forEach(function (run) { run.cancel(); });
+        transition = null;
+        items.forEach(function (card) { card.classList.remove("revealing-edge"); });
+      }
+      if (expanded) projects.classList.add("all");
+      else showCarousel(offset);
+    }
+
+    all.addEventListener("click", function () {
+      expanded = !expanded;
+      updateControls();
+      // The initial scroll-in animation should never compete with layout changes.
+      items.forEach(function (card) { card.classList.add("in"); card.style.animation = "none"; });
+      if (calm.matches || !car.animate) { finishTransition(); return; }
+
+      if (transition) reverseTransition();
+      else transition = startTransition();
+
+      // An earlier click may still have a completion callback queued.
+      var done = Promise.allSettled(transition.runs.map(function (run) { return run.finished; }));
+      transition.done = done;
+      done.then(function () {
+        if (transition && transition.done === done) finishTransition();
+      });
+    });
+
+    function scrollCards(direction) {
+      if (transition) finishTransition();
+      car.scrollBy({ left: direction * step() });
+    }
+    document.getElementById("carPrev").addEventListener("click", function () { scrollCards(-1); });
+    document.getElementById("carNext").addEventListener("click", function () { scrollCards(1); });
+    calm.addEventListener("change", function () {
+      if (calm.matches && transition) finishTransition();
+    });
+
     // A scroll finishing during a resize can leave the carousel at the old pixel offset.
     var previousStep = step();
     window.addEventListener("resize", function () {
+      if (transition) finishTransition();
       var newStep = step();
       var oneCardPerPage = newStep === car.clientWidth;
       if (oneCardPerPage && newStep !== previousStep && car.scrollLeft % newStep !== 0) {
@@ -746,81 +871,6 @@
       }
       previousStep = newStep;
       updateEdge();
-    });
-    updateEdge();
-
-    // Start at the old viewport edge and sweep past the sheet's shadow.
-    var revealEdge = function (card, clippedWidth) {
-      card.classList.add("revealing-edge");
-      var reveal = card.animate({
-        maskPosition: ["calc(100% - " + clippedWidth + "px) center", "center"],
-        scale: [1, 1.012, 1]
-      }, { duration: 440, easing: "cubic-bezier(.38,0,.24,1)" });
-      var clear = function () { card.classList.remove("revealing-edge"); };
-      reveal.onfinish = reveal.oncancel = clear;
-      return reveal;
-    };
-    // Update the controls once per click. Measuring the cards temporarily switches layouts.
-    var updateControls = function (expanded) {
-      all.setAttribute("aria-expanded", String(expanded));
-      all.setAttribute("aria-label", expanded ? "Show less" : "Show all");
-      arrows.forEach(function (arrow) {
-        arrow.disabled = expanded;
-        arrow.setAttribute("aria-hidden", String(expanded));
-      });
-    };
-    var show = function (on) {
-      projects.classList.toggle("all", on);
-      if (!on) {
-        car.style.scrollBehavior = "auto"; car.scrollLeft = 0; car.style.scrollBehavior = "";
-        updateEdge();
-      }
-    };
-    // the cards a visitor can see: all of them in the grid, in the carousel those inside its window
-    var seen = function () {
-      var grid = projects.classList.contains("all"), win = box(car);
-      return items.map(function (card) { var r = box(card); return grid || (r.right > win.left + 12 && r.left < win.right - 12); });
-    };
-    // once the grid has been opened, no card waits for the scroll-in reveal any more
-    var settle = function () { items.forEach(function (card) { card.classList.add("in"); card.style.animation = "none"; }); };
-    all.addEventListener("click", function () {
-      if (busy) return;
-      var on = !projects.classList.contains("all");
-      updateControls(on);
-      if (calm.matches || !car.animate) { show(on); settle(); return; }
-      busy = true;
-      var was = seen(), will;
-      if (on) { will = items.map(function () { return true; }); }
-      else { show(false); will = seen(); show(true); }           // look ahead: the cards that stay in the carousel's window
-      var move = function () {
-        var from = items.map(box), fromBelow = followers.map(box);
-        var rightEdge = on && car.classList.contains("has-more") ? box(car).right : Infinity;
-        show(on); settle();
-        var to = items.map(box), toBelow = followers.map(box), late = 0, runs = [];
-        items.forEach(function (card, i) {
-          if (!will[i]) return;
-          if (was[i]) {                                           // a card that stays in view glides to its new place
-            if (from[i].right > rightEdge) runs.push(revealEdge(card, from[i].right - rightEdge));
-            var dx = from[i].left - to[i].left, dy = from[i].top - to[i].top;
-            if (dx || dy) runs.push(card.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], GLIDE));
-          } else {                                                // a card that comes into view rises in, one after the other
-            runs.push(card.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 140 + 55 * late++, easing: RISE, fill: "backwards" }));
-          }
-        });
-        followers.forEach(function (el, i) {                      // what follows the projects moves with them
-          var dy = fromBelow[i].top - toBelow[i].top;
-          if (dy) runs.push(el.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], GLIDE));
-        });
-        var free = function () { busy = false; };
-        Promise.all(runs.map(function (run) { return run.finished; })).then(free, free);
-      };
-      if (on) { move(); return; }
-      // closing: the cards that go back behind the edge fade out first
-      var outs = items.filter(function (card, i) { return !will[i]; }).map(function (card) {
-        return card.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(10px)" }], { duration: 170, easing: "ease-in", fill: "forwards" });
-      });
-      var next = function () { move(); outs.forEach(function (out) { out.cancel(); }); };
-      Promise.all(outs.map(function (out) { return out.finished; })).then(next, next);
     });
   }
   if ("IntersectionObserver" in window) {
