@@ -118,6 +118,7 @@
     --line-soft: #efe9d8;
     --accent: #4950c0;
     --accent-ui: #4c4f7d;
+    --tag-accent: var(--accent);
     --accent-soft: #e7e8f6;
     --pop: #9c4521;
     --pop-soft: #f6e6da;
@@ -156,6 +157,7 @@
     --line-soft: #404652;
     --accent: #a3a6e4;
     --accent-ui: #9396d3;
+    --tag-accent: #bfc3ff;
     --accent-soft: #44486b;
     --pop: #e2c690;
     --pop-soft: #4d4534;
@@ -332,9 +334,9 @@
     border-bottom-left-radius: 2px;
   }
   .cards .kick {
-    align-self: flex-start; margin: 0 0 9px; padding: 2px 8px; border-radius: 5px;
-    font: 500 .68rem/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase;
-    color: var(--accent); background: var(--accent-soft);
+    align-self: flex-start; margin: 0 0 9px; padding: 4px 12px; border-radius: 999px;
+    font: 400 .875rem/1.4 var(--sans);
+    color: var(--tag-accent); background: var(--accent-soft);
   }
   .cards .kick:is(.web-app, .zotero, .theme) { color: var(--pop); background: var(--pop-soft); }
   .cards .kick:is(.framework, .recipe) { color: var(--green); background: var(--green-soft); }
@@ -525,7 +527,7 @@
 
     <article class="item reveal">
       <h3 class="it-title">R.U.Psycho: psychometric testing of language models</h3>
-      <p class="kick framework">Evaluation Framework</p>
+      <p class="kick framework">Evaluation framework</p>
       <p class="it-desc">Runs questionnaires written for humans, such as personality inventories, against generative language models. A whole study is one configuration file: the questionnaire, the personas, the models, the prompt and the random seeds. The framework runs every combination and scores the free-text answers, so a trait claim can be re-measured rather than taken on faith.</p>
       <a class="demo-cta" href="https://julianschelb.github.io/rupsycho/" target="_blank" rel="noopener">Read the docs <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/rupsycho" target="_blank" rel="noopener">GitHub</a><a href="#pub-rupsycho">Paper</a></div>
@@ -564,7 +566,7 @@
 
     <article class="item reveal">
       <h3 class="it-title">Yet Another Solarized Theme for VS Code</h3>
-      <p class="kick theme">VSCode Theme</p>
+      <p class="kick theme">VS Code theme</p>
       <p class="it-desc">A Solarized theme for VS Code in light and dark variants, with muted colours that keep text readable. It grew out of working on an old, dim monitor: light themes help there, but none of the existing ones quite fit, so this one tunes contrast to stay comfortable over a long day.</p>
       <a class="demo-cta" href="https://marketplace.visualstudio.com/items?itemName=JulianSchelb.yet-another-solarized-theme" target="_blank" rel="noopener">Install from Marketplace <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/vscode-theme-solarized" target="_blank" rel="noopener">GitHub</a></div>
@@ -572,7 +574,7 @@
 
     <article class="item reveal">
       <h3 class="it-title">Multilingual RoBERTa for named entity&nbsp;recognition</h3>
-      <p class="kick recipe">Training Recipe</p>
+      <p class="kick recipe">Training recipe</p>
       <p class="it-desc">Finetunes XLM-RoBERTa for multilingual named entity recognition on WikiANN, a corpus with IOB2-tagged persons, organizations and locations in 282 languages. Numbered scripts cover the full pipeline, from downloading language splits and aligning labels to subword tokens through training and seqeval evaluation. The finetuned checkpoint is published on the Hub for direct use.</p>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/roberta-ner-multilingual" target="_blank" rel="noopener">GitHub</a><a href="https://huggingface.co/julian-schelb" target="_blank" rel="noopener">Hugging Face</a></div>
     </article>
