@@ -287,16 +287,24 @@
   }
 
   /* ---- projects as a horizontal carousel ---- */
-  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .car-nav { display: flex; gap: 8px; }
+  .sec-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .car-nav { display: flex; gap: 8px; margin-left: auto; }
   .car-btn {
     width: 34px; height: 34px; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .car-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .car-all { width: auto; padding: 0 12px 0 10px; gap: 7px; font: 600 13.5px/1 var(--sans); }
-  .car-all .ic-row, #projects.all .car-all .ic-grid, #projects.all .car-step { display: none; }
-  #projects.all .car-all .ic-row { display: block; }
+  /* Both labels share one grid cell so the wider one sets the button width. */
+  .car-all { display: inline-grid; width: auto; padding: 0 12px 0 10px; font: 600 13.5px/1 var(--sans); }
+  .car-all span { grid-area: 1 / 1; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .car-all[aria-pressed="false"] .show-less,
+  .car-all[aria-pressed="true"] .show-all,
+  #projects.all .car-step { visibility: hidden; }
+  @media (max-width: 345px) {
+    .car-nav { gap: 4px; }
+    .car-all { padding-inline: 7px; }
+    .car-all span { gap: 4px; }
+  }
   .cards {
     --card-width: 287px;
     --card-gap: 21px;
@@ -501,9 +509,12 @@
     <div class="sec-head">
       <h2 class="seclbl">Projects</h2>
       <div class="car-nav">
-        <button class="car-btn car-all" id="carAll" aria-pressed="false" aria-controls="projectCarousel"><svg class="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg><svg class="ic-row" viewBox="0 0 24 24"><rect x="3.5" y="6" width="7" height="12" rx="1"/><rect x="13.5" y="6" width="7" height="12" rx="1"/></svg><span>Show all</span></button>
         <button class="car-btn car-step" id="carPrev" aria-label="Scroll projects left"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="car-btn car-step" id="carNext" aria-label="Scroll projects right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="car-btn car-all" id="carAll" aria-pressed="false" aria-controls="projectCarousel">
+          <span class="show-all"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>Show all</span>
+          <span class="show-less"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="6" width="7" height="12" rx="1"/><rect x="13.5" y="6" width="7" height="12" rx="1"/></svg>Show less</span>
+        </button>
       </div>
     </div>
 
@@ -686,7 +697,6 @@
     var show = function (on) {
       projects.classList.toggle("all", on);
       all.setAttribute("aria-pressed", on ? "true" : "false");
-      all.querySelector("span").textContent = on ? "Show less" : "Show all";
       if (!on) { car.style.scrollBehavior = "auto"; car.scrollLeft = 0; car.style.scrollBehavior = ""; }
     };
     // the cards a visitor can see: all of them in the grid, in the carousel those inside its window
