@@ -308,8 +308,8 @@
   /* a project card is a sheet of paper: square corners, two more sheets underneath, a folded corner */
   .cards .item {
     --lift: var(--sheet-shadow);
-    flex: 0 0 287px; scroll-snap-align: start;
-    position: relative; margin: 0; padding: 26px 22px 18px;
+    flex: 0 0 287px; scroll-snap-align: start; container-type: inline-size;
+    position: relative; margin: 0; padding: 26px 16px 18px;
     display: flex; flex-direction: column;
     border: 1px solid var(--sheet-edge); border-radius: 2px;
     background: linear-gradient(180deg, var(--sheet-top) 0%, var(--sheet-bottom) 100%);
@@ -334,15 +334,20 @@
     font: 500 .68rem/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase;
     color: var(--accent); background: var(--accent-soft);
   }
-  .cards .item:nth-child(3n+2) .kick { color: var(--pop); background: var(--pop-soft); }
-  .cards .item:nth-child(3n) .kick { color: var(--green); background: var(--green-soft); }
-  .cards .it-title { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; margin: 0 0 8px; line-height: 1.22; letter-spacing: -.005em; }
+  .cards .kick:is(.web-app, .zotero, .theme) { color: var(--pop); background: var(--pop-soft); }
+  .cards .kick:is(.framework, .recipe) { color: var(--green); background: var(--green-soft); }
+  /* Keep the tags aligned across rows, and let titles grow with enlarged text. */
+  .cards .it-title {
+    font: 600 clamp(1rem, 6.7cqi, 1.2rem)/1.22 var(--serif);
+    font-variation-settings: "opsz" 60; letter-spacing: -.015em;
+    min-block-size: 2lh; max-inline-size: 17em; text-wrap: balance; margin: 0 0 8px;
+  }
   .cards .it-desc { margin: 0 0 12px; font-size: .89rem; line-height: 1.58; color: var(--ink-2); }
   .cards .it-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; font-size: .83rem; align-items: baseline; }
   .cards .it-links a:hover { color: var(--pop); }
   /* "Show all": every project at once, as a grid */
   #projects.all .cards {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px 21px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 30px 21px;
     overflow: visible; scroll-snap-type: none; padding: 24px 0 26px; margin: -14px 0 0;
   }
 
@@ -511,7 +516,7 @@
 
     <article class="item reveal">
       <h3 class="it-title">ECCE: a tool for entity-centric corpus exploration</h3>
-      <p class="kick">Web application</p>
+      <p class="kick web-app">Web application</p>
       <p class="it-desc">Turns a text corpus into an implicit network of the people and places it mentions, linked by how close together they appear. Read the corpus page by page with every mention highlighted, and use the graph as a search tool: click an entity to see the pages that mention it. The demo holds 28 public-domain corpora, among them the complete works of Vergil in Latin.</p>
       <a class="demo-cta" href="https://www.corpus-exploration.net/" target="_blank" rel="noopener">Open demo <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/ecce" target="_blank" rel="noopener">GitHub</a><a href="https://pypi.org/project/implicit-word-network/" target="_blank" rel="noopener">PyPI</a><a href="#pub-ecce">Paper</a></div>
@@ -519,26 +524,26 @@
 
     <article class="item reveal">
       <h3 class="it-title">R.U.Psycho: psychometric testing of language models</h3>
-      <p class="kick">Evaluation Framework</p>
+      <p class="kick framework">Evaluation Framework</p>
       <p class="it-desc">Runs questionnaires written for humans, such as personality inventories, against generative language models. A whole study is one configuration file: the questionnaire, the personas, the models, the prompt and the random seeds. The framework runs every combination and scores the free-text answers, so a trait claim can be re-measured rather than taken on faith.</p>
       <a class="demo-cta" href="https://julianschelb.github.io/rupsycho/" target="_blank" rel="noopener">Read the docs <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/rupsycho" target="_blank" rel="noopener">GitHub</a><a href="#pub-rupsycho">Paper</a></div>
     </article>
 
     <article class="item reveal" id="project-citation-graph">
-      <h3 class="it-title">Citation Graph: a Zotero plugin to visualize connections between papers</h3>
-      <p class="kick">Zotero plugin</p>
+      <h3 class="it-title">Citation Graph: a Zotero plugin to visualize related papers</h3>
+      <p class="kick zotero">Zotero plugin</p>
       <p class="it-desc">Select a Zotero collection to see which papers cite each other. The graph and timeline show links extracted from local PDFs or looked up in OpenAlex and Semantic Scholar. Click a paper to read and annotate its PDF alongside the graph without leaving your collection.</p>
       <a class="demo-cta" href="https://github.com/julianschelb/zotero-citation-graph/releases/latest">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
-      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-citation-graph" target="_blank" rel="noopener">GitHub</a></div>
+      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-citation-graph" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/julianschelb/zotero-citation-graph/releases" target="_blank" rel="noopener">Releases</a></div>
     </article>
 
     <article class="item reveal" id="project-paper-canvas">
-      <h3 class="it-title">Paper Canvas for Zotero</h3>
-      <p class="kick">Zotero plugin</p>
+      <h3 class="it-title">Canvas: A Zotero plugin for organizing your paper and notes</h3>
+      <p class="kick zotero">Zotero plugin</p>
       <p class="it-desc">Drag papers from your Zotero library onto a canvas. Pin a page from one paper beside a figure from another, add a note and draw a line to explain the connection. Keep a separate canvas for each question and return to it as your reading progresses.</p>
       <a class="demo-cta" href="https://github.com/julianschelb/zotero-paper-canvas/releases/latest">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
-      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-paper-canvas" target="_blank" rel="noopener">GitHub</a></div>
+      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-paper-canvas" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/julianschelb/zotero-paper-canvas/releases" target="_blank" rel="noopener">Releases</a></div>
     </article>
 
     <article class="item reveal" id="project-hmlc">
@@ -558,7 +563,7 @@
 
     <article class="item reveal">
       <h3 class="it-title">Yet Another Solarized Theme</h3>
-      <p class="kick">VSCode Theme</p>
+      <p class="kick theme">VSCode Theme</p>
       <p class="it-desc">A Solarized theme for VS Code in light and dark variants, with muted colours that keep text readable. It grew out of working on an old, dim monitor: light themes help there, but none of the existing ones quite fit, so this one tunes contrast to stay comfortable over a long day.</p>
       <a class="demo-cta" href="https://marketplace.visualstudio.com/items?itemName=JulianSchelb.yet-another-solarized-theme" target="_blank" rel="noopener">Install from Marketplace <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/vscode-theme-solarized" target="_blank" rel="noopener">GitHub</a></div>
@@ -566,7 +571,7 @@
 
     <article class="item reveal">
       <h3 class="it-title">Multilingual RoBERTa for named entity&nbsp;recognition</h3>
-      <p class="kick">Training Recipe</p>
+      <p class="kick recipe">Training Recipe</p>
       <p class="it-desc">Finetunes XLM-RoBERTa for multilingual named entity recognition on WikiANN, a corpus with IOB2-tagged persons, organizations and locations in 282 languages. Numbered scripts cover the full pipeline, from downloading language splits and aligning labels to subword tokens through training and seqeval evaluation. The finetuned checkpoint is published on the Hub for direct use.</p>
       <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/roberta-ner-multilingual" target="_blank" rel="noopener">GitHub</a><a href="https://huggingface.co/julian-schelb" target="_blank" rel="noopener">Hugging Face</a></div>
     </article>
