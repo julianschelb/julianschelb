@@ -294,16 +294,27 @@
     display: inline-flex; align-items: center; justify-content: center;
   }
   .car-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  /* Both labels share one grid cell so the wider one sets the button width. */
-  .car-all { display: inline-grid; width: auto; padding: 0 12px 0 10px; font: 600 13.5px/1 var(--sans); }
-  .car-all span { grid-area: 1 / 1; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-  .car-all[aria-pressed="false"] .show-less,
-  .car-all[aria-pressed="true"] .show-all,
-  #projects.all .car-step { visibility: hidden; }
+  /* Keep the button and the word Show anchored as the final word rolls. */
+  .car-all { width: auto; padding: 0 12px 0 10px; gap: 7px; font: 600 13.5px/1 var(--sans); }
+  .car-label { display: flex; gap: .24em; align-items: center; }
+  .car-word { display: grid; overflow: hidden; line-height: 1.45; }
+  .car-word span { grid-area: 1 / 1; text-align: left; }
+  .car-all[aria-expanded="false"] .word-less { opacity: 0; transform: translateY(85%); }
+  .car-all[aria-expanded="true"] .word-all { opacity: 0; transform: translateY(-85%); }
+  .car-all[aria-expanded="true"] .top-tile { y: 6px; height: 12px; }
+  .car-all[aria-expanded="true"] .bottom-tile { y: 10px; opacity: 0; }
+  .car-step:disabled { pointer-events: none; opacity: 0; transform: translateX(6px) scale(.94); }
+  @media (prefers-reduced-motion: no-preference) {
+    .car-nav { --ease: cubic-bezier(.22,.74,.24,1); }
+    .car-word span { transition: transform .32s var(--ease), opacity .24s ease; }
+    .car-all rect { transition: height .34s var(--ease), y .34s var(--ease), opacity .19s ease; }
+    .car-step {
+      transition: opacity .22s ease, transform .28s var(--ease), color .2s, border-color .2s;
+    }
+  }
   @media (max-width: 345px) {
     .car-nav { gap: 4px; }
-    .car-all { padding-inline: 7px; }
-    .car-all span { gap: 4px; }
+    .car-all { padding-inline: 7px; gap: 4px; }
   }
   .cards {
     --card-width: 287px;
@@ -342,13 +353,13 @@
     border-bottom-left-radius: 2px;
   }
   .cards .kick {
-    align-self: flex-start; margin: 0 0 9px; padding: 4px 12px; border-radius: 999px;
+    align-self: center; margin: 0 0 9px; padding: 4px 12px; border-radius: 999px;
     font: 400 .875rem/1.4 var(--sans);
     color: var(--tag-accent); background: var(--accent-soft);
   }
   .cards .kick:is(.web-app, .zotero, .theme) { color: var(--pop); background: var(--pop-soft); }
   .cards .kick:is(.framework, .recipe) { color: var(--green); background: var(--green-soft); }
-  .cards .it-title { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; margin: 0 0 8px; line-height: 1.22; letter-spacing: -.005em; }
+  .cards .it-title { text-align: center; font-family: var(--serif); font-size: 1.2rem; font-weight: 600; margin: 0 0 8px; line-height: 1.22; letter-spacing: -.005em; }
   .cards .it-desc { margin: 0 0 12px; font-size: .89rem; line-height: 1.58; color: var(--ink-2); }
   .cards .it-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; font-size: .83rem; align-items: baseline; }
   .cards .it-links a:hover { color: var(--pop); }
@@ -509,9 +520,14 @@
       <div class="car-nav">
         <button class="car-btn car-step" id="carPrev" aria-label="Scroll projects left"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="car-btn car-step" id="carNext" aria-label="Scroll projects right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button class="car-btn car-all" id="carAll" aria-pressed="false" aria-controls="projectCarousel">
-          <span class="show-all"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>Show all</span>
-          <span class="show-less"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="6" width="7" height="12" rx="1"/><rect x="13.5" y="6" width="7" height="12" rx="1"/></svg>Show less</span>
+        <button class="car-btn car-all" id="carAll" aria-label="Show all" aria-expanded="false" aria-controls="projectCarousel">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect class="top-tile" x="3.5" y="4" width="7" height="6.5" rx="1.2"/>
+            <rect class="top-tile" x="13.5" y="4" width="7" height="6.5" rx="1.2"/>
+            <rect class="bottom-tile" x="3.5" y="13.5" width="7" height="6.5" rx="1.2"/>
+            <rect class="bottom-tile" x="13.5" y="13.5" width="7" height="6.5" rx="1.2"/>
+          </svg>
+          <span class="car-label" aria-hidden="true">Show <span class="car-word"><span class="word-all">all</span><span class="word-less">less</span></span></span>
         </button>
       </div>
     </div>
@@ -574,7 +590,7 @@
     </article>
 
     <article class="item reveal">
-      <h3 class="it-title">Yet Another Solarized Theme for VS Code</h3>
+      <h3 class="it-title">Yet Another Solarized Theme&nbsp;for VS&nbsp;Code</h3>
       <p class="kick theme">VS Code theme</p>
       <p class="it-desc">A Solarized theme for VS Code in light and dark variants, with muted colours that keep text readable. It grew out of working on an old, dim monitor: light themes help there, but none of the existing ones quite fit, so this one tunes contrast to stay comfortable over a long day.</p>
       <a class="demo-cta" href="https://marketplace.visualstudio.com/items?itemName=JulianSchelb.yet-another-solarized-theme" target="_blank" rel="noopener">Install from Marketplace <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
@@ -685,16 +701,25 @@
   var car = document.getElementById("projectCarousel");
   if (car) {
     var step = function () { return car.querySelector(".item").offsetWidth + (parseFloat(getComputedStyle(car).columnGap) || 0); };
-    document.getElementById("carPrev").addEventListener("click", function () { car.scrollBy({ left: -step(), behavior: "smooth" }); });
-    document.getElementById("carNext").addEventListener("click", function () { car.scrollBy({ left: step(), behavior: "smooth" }); });
+    document.getElementById("carPrev").addEventListener("click", function () { car.scrollBy({ left: -step() }); });
+    document.getElementById("carNext").addEventListener("click", function () { car.scrollBy({ left: step() }); });
     var projects = document.getElementById("projects"), all = document.getElementById("carAll");
+    var arrows = projects.querySelectorAll(".car-step");
     var items = [].slice.call(car.querySelectorAll(".item"));
     var followers = [document.getElementById("publications")];
     var box = function (el) { return el.getBoundingClientRect(); };
     var GLIDE = { duration: 520, easing: "cubic-bezier(.2,0,0,1)" }, RISE = "cubic-bezier(.2,.8,.2,1)", busy = false;
+    // Update the controls once per click. Measuring the cards temporarily switches layouts.
+    var updateControls = function (expanded) {
+      all.setAttribute("aria-expanded", String(expanded));
+      all.setAttribute("aria-label", expanded ? "Show less" : "Show all");
+      arrows.forEach(function (arrow) {
+        arrow.disabled = expanded;
+        arrow.setAttribute("aria-hidden", String(expanded));
+      });
+    };
     var show = function (on) {
       projects.classList.toggle("all", on);
-      all.setAttribute("aria-pressed", on ? "true" : "false");
       if (!on) { car.style.scrollBehavior = "auto"; car.scrollLeft = 0; car.style.scrollBehavior = ""; }
     };
     // the cards a visitor can see: all of them in the grid, in the carousel those inside its window
@@ -707,6 +732,7 @@
     all.addEventListener("click", function () {
       if (busy) return;
       var on = !projects.classList.contains("all");
+      updateControls(on);
       if (calm.matches || !car.animate) { show(on); settle(); return; }
       busy = true;
       var was = seen(), will;
