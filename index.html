@@ -319,7 +319,8 @@
   .cards {
     --card-width: 287px;
     --card-gap: 21px;
-    --edge-fade: linear-gradient(to right, #000 calc(100% - clamp(24px, 5vw, 36px)), transparent);
+    --fade-width: clamp(24px, 5vw, 36px);
+    --edge-fade: linear-gradient(to right, #000 calc(100% - var(--fade-width)), transparent);
     display: flex; gap: var(--card-gap);
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
     padding: 24px 24px 48px; margin: -14px -24px -22px;
@@ -497,6 +498,12 @@
     h1 { font-size: 2rem; }
     .iconrow { justify-content: center; }
     .lede { text-align: center; }
+
+    /* One card fills the text column. The gap leaves a 24px gutter on each side when swiping. */
+    .cards { --card-width: 100%; --card-gap: 48px; --fade-width: 24px; }
+    .cards .item { min-width: 0; }
+    .cards .it-title { text-wrap: balance; }
+    #projects.all .cards { width: 100%; }
   }
 </style>
 </head>
@@ -728,7 +735,18 @@
       car.classList.toggle("has-more", !!lastCard && box(lastCard).right > box(car).right + 1);
     };
     car.addEventListener("scroll", updateEdge, { passive: true });
-    window.addEventListener("resize", updateEdge);
+    // A scroll finishing during a resize can leave the carousel at the old pixel offset.
+    var previousStep = step();
+    window.addEventListener("resize", function () {
+      var newStep = step();
+      var oneCardPerPage = newStep === car.clientWidth;
+      if (oneCardPerPage && newStep !== previousStep && car.scrollLeft % newStep !== 0) {
+        var index = Math.round(car.scrollLeft / previousStep);
+        car.scrollTo({ left: index * newStep, behavior: "instant" });
+      }
+      previousStep = newStep;
+      updateEdge();
+    });
     updateEdge();
 
     // Start at the old viewport edge and sweep past the sheet's shadow.
