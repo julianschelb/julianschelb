@@ -375,11 +375,9 @@
   a.demo-cta::after { content: none; }
   .demo-cta svg {
     width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6;
-    stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.2,.9,.3,1.25);
+    stroke-linecap: round; stroke-linejoin: round;
   }
   .demo-cta:hover, .demo-cta:focus-visible { filter: brightness(.9); }
-  .demo-cta:hover svg, .demo-cta:focus-visible svg { transform: translate(2px,-2px); }
-  :is(#project-citation-graph, #project-paper-canvas) .demo-cta:is(:hover, :focus-visible) svg { transform: translateY(2px); }
 
   /* ---- publications, archivist style ---- */
   #publications .item {
