@@ -534,16 +534,16 @@
       <h3 class="it-title">Citation Graph: a Zotero plugin to visualize related papers</h3>
       <p class="kick zotero">Zotero plugin</p>
       <p class="it-desc">Select a Zotero collection to see which papers cite each other. The graph and timeline show links extracted from local PDFs or looked up in OpenAlex and Semantic Scholar. Click a paper to read and annotate its PDF alongside the graph without leaving your collection.</p>
-      <a class="demo-cta" href="https://github.com/julianschelb/zotero-citation-graph/releases/latest">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
-      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-citation-graph" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/julianschelb/zotero-citation-graph/releases" target="_blank" rel="noopener">Releases</a></div>
+      <a class="demo-cta" href="https://github.com/julianschelb/zotero-citation-graph/releases" target="_blank" rel="noopener">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-citation-graph" target="_blank" rel="noopener">GitHub</a></div>
     </article>
 
     <article class="item reveal" id="project-paper-canvas">
       <h3 class="it-title">Canvas: A Zotero plugin for organizing your papers and notes</h3>
       <p class="kick zotero">Zotero plugin</p>
       <p class="it-desc">Drag papers from your Zotero library onto a canvas. Pin a page from one paper beside a figure from another, add a note and draw a line to explain the connection. Keep a separate canvas for each question and return to it as your reading progresses.</p>
-      <a class="demo-cta" href="https://github.com/julianschelb/zotero-paper-canvas/releases/latest">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
-      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-paper-canvas" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/julianschelb/zotero-paper-canvas/releases" target="_blank" rel="noopener">Releases</a></div>
+      <a class="demo-cta" href="https://github.com/julianschelb/zotero-paper-canvas/releases" target="_blank" rel="noopener">Download the plugin <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+      <div class="it-links"><span class="lnk-lbl">Links:</span><a href="https://github.com/julianschelb/zotero-paper-canvas" target="_blank" rel="noopener">GitHub</a></div>
     </article>
 
     <article class="item reveal" id="project-hmlc">
@@ -669,33 +669,6 @@
     // the whole page fades from one theme to the other; where the browser cannot do that, it switches at once
     if (document.startViewTransition && !calm.matches) { document.startViewTransition(swap); } else { swap(); }
     try { localStorage.setItem("theme", dark ? "light" : "dark"); } catch (e) {}
-  });
-  // The XPI filename includes the version. Ask GitHub only when someone requests the download.
-  ["citation-graph", "paper-canvas"].forEach(function (name) {
-    var repository = "zotero-" + name;
-    var plugin = document.querySelector("#project-" + name + " .demo-cta");
-    plugin.addEventListener("click", async function (event) {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      var destination = plugin.href;
-      try {
-        var response = await fetch("https://api.github.com/repos/julianschelb/" + repository + "/releases/latest", {
-          signal: AbortSignal.timeout(4000), referrerPolicy: "no-referrer"
-        });
-        if (response.ok) {
-          var release = await response.json();
-          var installer = release.assets.find(function (asset) {
-            return asset.state === "uploaded" && asset.name.endsWith(".xpi");
-          });
-          if (installer && installer.browser_download_url.startsWith("https://github.com/julianschelb/" + repository + "/releases/download/")) {
-            destination = installer.browser_download_url;
-          }
-        }
-      } catch (error) {
-        // The release page also works when the API is unavailable.
-      }
-      window.location.assign(destination);
-    });
   });
   var car = document.getElementById("projectCarousel");
   if (car) {
