@@ -296,7 +296,9 @@
   .car-all .ic-row, #projects.all .car-all .ic-grid, #projects.all .car-step { display: none; }
   #projects.all .car-all .ic-row { display: block; }
   .cards {
-    display: flex; gap: 21px;
+    --card-width: 287px;
+    --card-gap: 21px;
+    display: flex; gap: var(--card-gap);
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
     padding: 24px 24px 48px; margin: -14px -24px -22px;
     scroll-padding-left: 24px;
@@ -308,7 +310,7 @@
   /* a project card is a sheet of paper: square corners, two more sheets underneath, a folded corner */
   .cards .item {
     --lift: var(--sheet-shadow);
-    flex: 0 0 287px; scroll-snap-align: start; container-type: inline-size;
+    flex: 0 0 var(--card-width); scroll-snap-align: start; container-type: inline-size;
     position: relative; margin: 0; padding: 26px 16px 18px;
     display: flex; flex-direction: column;
     border: 1px solid var(--sheet-edge); border-radius: 2px;
@@ -345,11 +347,15 @@
   .cards .it-desc { margin: 0 0 12px; font-size: .89rem; line-height: 1.58; color: var(--ink-2); }
   .cards .it-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; font-size: .83rem; align-items: baseline; }
   .cards .it-links a:hover { color: var(--pop); }
-  /* "Show all": every project at once, as a grid */
+  /* Wrap the same cards in rows of up to three, extending past the text on the right. */
   #projects.all .cards {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 30px 21px;
+    flex-wrap: wrap; row-gap: 30px;
+    width: calc(3 * var(--card-width) + 2 * var(--card-gap));
+    /* From the left text edge to the viewport edge, allowing for the stacked sheets. */
+    max-width: calc(50% + 50vw - 9px);
     overflow: visible; scroll-snap-type: none; padding: 24px 0 26px; margin: -14px 0 0;
   }
+  #projects.all .item { max-width: 100%; padding-inline: min(16px, 5vw); }
 
   .demo-cta {
     align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 7px;
